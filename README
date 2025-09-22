@@ -1,0 +1,240 @@
+/**********************************************************
+* A
+* Project 3: Zap
+* CS 15
+* README
+* Carter Ng-Yu cngyu01
+*
+*********************************************************/
+
+B - Program Purpose: 
+
+The purpose of this program is to create and implement a compression program
+called zap. The program will be run from the command line with either the
+command zap or unzap and two provided text files, one for input, and the other
+for output. If zap is used, it will compress the input file and store the text
+in the output file. If unzap is used, it will decompress the input file and
+store the text in the output file. Zap will encode text by building a Huffman
+tree to generate chracter encodings, and then save the encoded text in binary
+with the serialized tree to the output file. Zap will decode text by reading 
+the input file and deserializing the tree, using it to decode the binary string 
+into ASCII text, saving it to the output file.
+
+C - Acknowledgements: 
+Lab TAs: Alana and Sabeeh
+
+D - Files (List of Files and Brief Description): 
+
+HuffmanCoder.cpp: Implementation of the HuffmanCoder class which includes key
+     functions regarding the the compression and decompression such as the
+     encoder and decoder functions. Also contains many helper functions for
+     and decoder, such as serializeTree, deserializeTree, generateCodes. Also
+     contains destructor for the HuffmanTreeNodes stored on the heap.
+
+HuffmanCoder.h: Interface of the HuffmanCoder class, which includes key
+     information regarding the HuffmanCoder class.
+
+README: A file full of text detailing the implementation and other aspects of 
+     the project
+
+main.cpp: Main function is a driver file that creates a zap object and calls 
+     either the encoder or decoder function, starting the implementation. Also
+     checks for validity of Command Line
+
+unit_test.h: A unit testing file for the zap Project and the classes 
+     within. Runs in conjunction with the unit_test framework to allow for 
+     testing of individual functions. 
+
+Makefile: File to build the program.
+
+empty.txt: A testing file containing input text for zap to encode. Tests 
+     whether encoder catches the edge case for an empty input file, printing an 
+     error message to cout.
+
+non_letters.txt: A testing file containing input text for zap to encode. Tests
+     whether the encoder correctly encodes non-letters such as spaces, numbers,
+     and newlines.
+
+basic_testing.txt: A testing file containing input text for zap to encode. 
+     Tests ensure that encoder and decoder fully work by manually zapping and
+     unzapping this file, diffing basic_testing to the final output.
+
+hi.txt: A testing file containing input text for zap to encode. Tests ensure 
+     that encoder and decoder fully work by manually zapping and unzapping this 
+     file, comparing hi.txt to final output.
+
+sentences.txt: A testing file containing input text for zap to encode. Tests 
+     ensure that encoder and decoder fully work by manually zapping and 
+     unzapping this file, comparing sentences.txt to final output.
+
+banana.txt: A testing file containing input text for zap to encode. Tests 
+     ensure that encoder and decoder fully work by manually zapping and 
+     unzapping this file, comparing banana.txt to final output.
+
+banana_apple.txt: A testing file containing input text for zap to encode. Tests 
+     ensure that encoder and decoder fully work by manually zapping and 
+     unzapping this file, comparing banana_apple.txt to final output.
+
+all_conll_english.txt: A testing file containing input text for zap to encode. 
+     Tests ensure that encoder and decoder fully work by manually zapping and 
+     unzapping this file, comparing all_conll_english.txt to final output.
+
+works_of_shakespeare.txt: A testing file containing input text for zap to 
+     encode. Tests ensure that encoder and decoder fully work by manually 
+     zapping and unzapping this file, comparing works_of_shakespeare.txt to 
+     final output.
+
+ecoli.coli: A testing file containing input text for zap to encode. 
+     Tests ensure that encoder and decoder fully work by manually zapping and 
+     unzapping this file, comparing ecoli.coli to final output.
+
+
+E - Compile/run:
+     - Compile using
+            make zap
+     - run executable with
+            ./zap zap inputFile outputFile
+            ./zap unzap inputFile outputFile
+
+F - Data Structures (Outline of data structures):
+
+The HuffmanCoder class contains and uses four Data Structures. The first is an
+unordered map named frequencyChart. The key is a character and the value is an
+integer. I use frequencyChart to store the frequencies of all the characters
+read from the input file when calling the countFreqs function. I do this by
+iterating through the map, and if current input matches a value in the map, I
+increment the frequency of the value. If the current input/character does not
+exist in the map, I add that character to the map by inserting it and the 
+frequency value of 1. I later use frequencyChart again in the buildTree, 
+iterating through the map, creating HuffmanTreeNodes with the value and 
+frequency of each key/value pair in the map. I used an unordered_map because it
+allowed me to store the character and its frequency as a key/value pair. These
+pairs did not need to be in any order and the unordered map provided an easy
+way to store these pairs and later access them and their data. It was also an
+easy way to store the frequency of a character, as I could just increment their
+value instead of creating a whole new key/value pair whenever I needed to add
+to the frequency of a character. You could also use an unordered map to store
+the passwords of users with the user/password key/value pair. Additionally, you
+could use an ordered map to store the names of pets and their owners with the
+owner/pet key/value pair.
+
+The second is another unordered map, but named codeChart. The key is a
+character and the value is a string. I use codeChart to store the encodings of
+all the characters from the input file. I use codeChart in the generateCodes
+function, which reads the Huffman tree, storing the character encodings in the
+codeChart. I also reference codeChart when encoding the input file into Binary
+in the encodeBinary function. I do this by reading each character from the 
+input file one-by-one, using it as a key for the codeChart to retrieve its 
+encoding and adding it to the binary output. I used an ordered_map because it
+allowed me to store the character and its encoding as a key/value pair. These
+pairs did not need to be in any order and the unordered map provided an easy
+way to store these pairs and later access them and their data. It was 
+conveinent to use an unordered map because I could always get a character's
+encoding by use the character as a key. You could also use an unordered map to 
+store the passwords of users with the user/password key/value pair. 
+Additionally, you could use an ordered map to store the names of pets and their 
+owners with the owner/pet key/value pair.
+
+The third is a minimum prioirty queue, named my_pq, used to build the Huffman 
+Tree in the function buildTree. I used my_pq to store HuffmanTreeNodes that
+contained characters and their frequencies. I was able to push these nodes onto
+the prioirty queue, and the prioirty queue would automatically sort these nodes
+by their frequency, putting the smallest frequency nodes at the front of the
+queue. This was essential, as I was able to pop the top two nodes off the queue
+and create a new HuffmanTreeNode that stored the combined frequency of these
+two nodes, and pointed to both of them, then pushing the internal node back 
+into the queue to be sorted again. This was the process I did to construct
+my Huffman tree by using the priority queue to always have easy access to the
+minimum frequency nodes to combine them and build the Huffman Tree. Repeating
+this process until there is only one node left in the priority queue, giving us
+the root of the Huffman Tree. Since the prioirty queue provided easy access to
+the minimum frequency nodes, it was essential in the building process of the
+Huffman tree. You could also use a prioirty queue to represent passengers
+boarding an airplane with their different prioirty statuses. Additionally, you
+could use a prioirty queue to represent a hopsital triage, with patients being
+treated in order of the serverity of their injuries.
+
+The final is a Huffman Tree, which uses the provided HuffmanTreeNode class to
+create nodes and access their data to compare. The Huffman Tree is a version of
+a Binary Tree. I maintained a pointer to the root of the Huffman Tree in the
+private member variable section of my HuffmanCoder class. I used the Huffman
+tree in the generateCodes, serializeTree, and decodeBinary functions. The 
+Huffman Tree provided an easy way to generate encoding for characters in Binary
+so that I could compress text data. In generateCodes, I would recurse through
+the tree, storing a 0 in the encoding for if I traveresed left, and a 1 for if
+I traversed right. When I would reach a leaf node, I would use this encoding
+as the encoding for the character/value of that leaf. In serializeTree, I 
+recurse through the tree, storing an I for any internal node I reach and a L
+and the node's value for any leaf node I reach. In decodeBinary, I traverse the
+tree to find the value of each binary encoding, adding that character to the
+string of decoded input. The Huffman Tree provides easy access/pathing to every
+node with important data related to the encoding of characteres. You could use
+Huffman trees for many types of file compression, such as .zip files and JPEG
+or MP3 formats.
+
+I use an unordered map in HuffmanCoder that serves
+I use a unordered map in the count_freqs function to store each unique
+character and its frequency from the input text. Every character, I iterate
+through the map, looking for a matching key, and if it is found, I add one to
+the frequency. Otherwise, I create a new slot in the map, adding the character.
+
+I use HuffmanTreeNodes to create the Huffman Tree for the deserialize_tree
+function. I read through the provided string one character at a time, and if
+there is an internal node, I create a HuffmanTreeNode with no value, setting
+the left and right pointers to recurse through the Subtrees, creating the
+Huffman tree. If it is a leaf node, I create a node with the character's value,
+returning the node so it can be added to the Huffman tree.
+
+G - Testing:
+
+I used a unit_testing file to test all the individual helper functions for both
+encoder and decoder. To do this, I temporarily made all the helper functions 
+public so I could call them in the unit_testing file. I tested the countFreqs
+function by creating an istringstream input of basic letters and also 
+non-letters to pass into the function. I then iterated through the 
+frequencyChart, printing to cout the whole map, checking the frequencies of
+every character. I tested buildTree by using an istringstream input and the
+countFreqs function to fill the frequencyChart and then called buildTree.
+I then serialized this tree and asserted that the serialized tree was valid. I
+tested the generateCodes function by creating a Huffman tree, then calling
+generateCodes on it and iterating through the whole codeChart, checking to
+see if the codes were all unique and would not overlap with eachother. I tested
+the encodeBinary function by generating character encodings, then creating an
+istringstream input to encode into Binary using the codeChart. I then asserted
+that the binary matched what the input would be with the character encodings. I
+tested the serializeTree function by building a Huffman tree, then calling the
+serializeTree function on it, and printed it to cout so I could check that the
+serialized Tree matched the Huffman tree. I tested deserializeTree by feeding
+a string that had a serialized Huffman tree into the deserializeTree function
+and asserting that the original serialized tree matched the output from the
+deserialize tree function. I tested the decodeBinary function by generating
+character encodings, then encoding input into binary, then decoding the binary,
+asserting that the decoded binary matched the first input. For all these 
+functions, I tested that they would work with multiple characters and also non-
+letter characters. I also tested that they could handle complex and simple
+Huffman trees.
+
+Additionally, I tested the HuffmanCoder class by creating txt files and 
+manually zapping and unzapping them. I then diffed the final output with the
+original txt files to check that my program fully worked in both encoding and
+decoding. I also used the reference the_zap to check if my encoded files were
+valid by diffing my encoded files with the reference's encoded files. I created
+an empty txt file to ensure that my program would cout an error message and 
+stop when ecountering an empty file. I also tested my program by calling zap
+incorrectly on the command line and ensuring that the error message printed
+correctly.
+
+The most challenging bug for me was making sure that my encoding and decoding
+worked when there was only one type of character and only one node in the 
+Huffman tree. I fixed this edge case by having an if statement in encoder where
+if the root of the Huffman tree is a leaf, I only insert the roots value with
+an encoding of 0 into the codeChart instead of calling the generateCodes 
+function to traverse the Huffman tree. I also have this same statement in
+decoder, but if the root is a leaf, I decode the Binary by reading the input
+file and printing the root's character value for each read character instead of
+calling the decodeBinary function.
+
+I - Time Spent: 
+Part 1: 5 hours
+Part 2: 15 hours
+
